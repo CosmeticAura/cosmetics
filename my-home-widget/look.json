@@ -1,0 +1,15 @@
+{
+  "level": 3,
+  "use": "personal",
+  "core": "What to wear today (heavy, light, or umbrella) with the weather now; one button Continue playing DJ X; a row of my main apps that I choose",
+  "asked": "match the aesthetic of my wallpaper (not seen yet), aesthetic, one full widget",
+  "theme": false,
+  "build": "weather",
+  "things": ["coat on a hanger", "umbrella", "clothing tag", "record", "phone dock of apps", "window with weather"],
+  "ideas": [
+    {"name": "Clothes on a hook", "body": "one large flat piece of clothing (coat, tee or umbrella) in blush on deep mauve", "holds": "the piece itself is the advice, the temperature stands beside it, apps are a row of round keys", "detail": "no person, no scene, no rain drawing", "own": false, "ground": "#4A2545 #FFFFFF #FFB8CC #6B3B63, dark #2F152C", "type": "rounded", "rows": "round key with icon over the app's name", "fit": 5, "calm": false},
+    {"name": "Sky block", "body": "the top half is a flat sky color of the hour, the bottom half a plain dock", "holds": "the block's color is the weather, the dock holds DJ X and apps", "detail": "no clouds or sun rays", "own": true, "ground": "#BFE0FF #12304F #FFFFFF #3D7EC2, dark #10263D", "type": "rounded", "rows": "icon keys on the dock", "fit": 4, "calm": false},
+    {"name": "Record and dock", "body": "a big flat half record at the right edge with a pink label", "holds": "the record is the DJ X button, words of the weather at the left", "detail": "no grooves or shine", "own": false, "ground": "#F9D9E0 #3A1622 #C93A63 #FFFFFF, dark #3A1622", "type": "default", "rows": "keys in a line", "fit": 3, "calm": false},
+    {"name": "White dressing note", "body": "white card, ink words, gray lines, one rose icon", "holds": "the advice is the headline, temperature gray beside it", "detail": "all but words and icons", "own": false, "ground": "#FFFFFF #1C1C1E #8A8A8E #C2456B, dark #1C1C1E", "type": "default", "rows": "icon keys in gray", "fit": 4, "calm": true}
+  ]
+}
