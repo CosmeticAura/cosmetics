@@ -19,12 +19,14 @@ const APPS = {
   chatgpt: ["ChatGPT", "https://chatgpt.com/", "chat-dots"],
   discord: ["Discord", "https://discord.com/app", "headset"],
   notion: ["Notion", "https://www.notion.so/", "note"],
+  notioncal: ["Notion Cal", "https://calendar.notion.so/", "calendar-dots"],
   calendar: ["Calendar", "https://calendar.google.com/", "calendar"],
   spotify: ["Spotify", "https://open.spotify.com/", "music-notes"],
   sephora: ["Sephora", "https://www.sephora.com/", "shopping-bag"],
   target: ["Target", "https://www.target.com/", "target"],
 };
 const DJ = "https://open.spotify.com/playlist/37i9dQZF1EYkqdzj48dyYq";
+APPS.notioncalendar = APPS.notioncal;
 // iOS opens these from no web address, so they get no key.
 const CLOSED = ["messages", "imessage", "phone", "camera", "photos", "facetime", "settings", "clock", "notes", "mail", "safari", "wallet", "health", "weather", "reminders", "findmy"];
 // A name that is not in APPS: its own site, which opens the app if it is installed, with its first letter as the key.
@@ -35,9 +37,10 @@ const appsOf = text => {
   return mine.length ? mine : pick(widget.settings.text.default);
 };
 
-// The colors, each a light and a dark twin. Change these to match a wallpaper.
-const P = (light, dark) => ({ light, dark });
-const block = P("#BFE0FF", "#1D4E7E"), ground = P("#F3F9FF", "#10263D"), ink = P("#12304F", "#EAF4FF"), accent = P("#2A6DB5", "#8CC4FF"), on = P("#FFFFFF", "#10263D");
+// The colors of the wallpaper: matte black, charcoal and white, the same in light and dark mode.
+// The fills are see-through white, so that words on them stay readable when iOS tints the Home Screen.
+const white = opacity => ({ color: "#FFFFFF", opacity });
+const ground = "#0E0E0F", ink = "#FFFFFF", block = white(0.11), accent = white(0.45), plateFill = white(0.18), strong = white(0.3);
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" }, LEFT = { maxWidth: "infinity", frameAlign: "leading" };
 const wet = c => (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95;
 
@@ -68,7 +71,7 @@ const findCity = async typed => {
 widget = {
   layout: 2,
   settings: {
-    text: { title: "Apps", type: "text", default: "Instagram, TikTok, YouTube, Pinterest, Maps, Gmail, Amazon, Netflix, Facebook, Snapchat, Claude, X" },
+    text: { title: "Apps", type: "text", default: "Instagram, Discord, Notion Cal, YouTube, TikTok, Pinterest, Maps, Gmail, Notion, Netflix, Claude, X" },
     location: { title: "Location", type: "text", default: "", reload: true },
   },
   perSettings: ["w", "place", "missing"],
@@ -95,22 +98,22 @@ widget = {
     const A = adviceOf(ctx), apps = appsOf(text), gray = { color: ink, opacity: 0.8 };
     const t = (s, font, weight, o = {}) => Text(String(s), { font, weight, color: ink, lineLimit: 1, ...o });
     const second = (s, font = 15, o = {}) => t(s, font, "regular", { color: gray, ...o });
-    const root = { containerBackground: { linear: [ground, ground] }, tint: accent, color: ink, design: "rounded", fullBleed: true, padding: 0, spacing: 0, ...FULL };
+    const root = { containerBackground: { linear: [ground, ground] }, tint: ink, color: ink, design: "rounded", fullBleed: true, padding: 0, spacing: 0, ...FULL };
     const waiting = ctx.state.missing ? "City not found" : ctx.loadError ? "No weather yet" : "Getting weather", title = A ? A.title : waiting;
     const wear = font => Icon(A ? A.icon : "cloud", { font, style: "duotone", color: ink, fill: accent, label: title, accentable: true });
     const again = Button({ action: "refresh" }, Icon("arrow-clockwise", { label: "Refresh", font: 17, color: gray, width: 32, height: 32, frameAlign: "topTrailing" }));
     const facts = A ? A.temp + (A.rain ? ", rain " + A.rain + "%" : ", no rain") : " ";
     const place = (font, o = {}) => A?.old ? Text({ date: ctx.state.w.at, style: "relative" }, { font, color: gray, lineLimit: 1, ...o }) : second(ctx.state.place || " ", font, { minScale: 0.7, ...o });
     // The one thing for Spotify: DJ X
-    const dj = (label, font, height) => Link(DJ, HStack({ spacing: 8, height, maxWidth: "infinity", background: accent, clip: "capsule" }, Icon("play", { font: 17, style: "fill", color: on }), t(label, font, "semibold", { color: on })));
+    const dj = (label, font, height) => Link(DJ, HStack({ spacing: 8, height, maxWidth: "infinity", background: strong, clip: "capsule" }, Icon("play", { font: 17, style: "fill", color: ink }), t(label, font, "semibold")));
     // A key: the icon (or the first letter) on a plate as wide as its column
-    const key = (app, w, h, named) => { const plate = { width: w, height: h, background: block, cornerRadius: 12 };
+    const key = (app, w, h, named) => { const plate = { width: w, height: h, background: plateFill, cornerRadius: 12 };
       return Link(app[1], VStack({ spacing: 4, width: w }, app[2] ? Icon(app[2], { font: named ? 28 : 17, color: ink, label: app[0], ...plate }) : t(app[0][0].toUpperCase(), named ? 20 : 17, "semibold", plate), named ? t(app[0], 13, "regular", { width: w, minScale: 0.7 }) : null)); };
     const dock = (rows, size, named, w, h) => { const shown = apps.slice(0, rows * 4), n = Math.ceil(shown.length / 4);
       return VStack({ spacing: 0, width: w, height: h }, Array.from({ length: n }, (_, r) => HStack({ spacing: 8, height: h / n, width: w, frameAlign: "leading" }, shown.slice(r * 4, r * 4 + 4).map(a => key(a, (w - 24) / 4, size, named))))); };
 
-    if (f === "small") return VStack({ ...root, containerBackground: { linear: [block, block] }, align: "leading", padding: { top: 16, bottom: 20, leading: 20, trailing: 16 } },
-      HStack({ spacing: 0, height: 48, ...LEFT }, wear(40), Spacer({ minLength: 0 }), Link(DJ, Icon("play", { font: 17, style: "fill", color: on, label: "Continue playing DJ X", width: 40, height: 40, background: accent, clip: "circle" }))),
+    if (f === "small") return VStack({ ...root, align: "leading", padding: { top: 16, bottom: 20, leading: 20, trailing: 16 } },
+      HStack({ spacing: 0, height: 48, ...LEFT }, wear(40), Spacer({ minLength: 0 }), Link(DJ, Icon("play", { font: 17, style: "fill", color: ink, label: "Continue playing DJ X", width: 40, height: 40, background: strong, clip: "circle" }))),
       Spacer({ minLength: 0 }), t(title, 17, "bold", { minScale: 0.8 }), second(facts, 15, { margin: { top: 4 }, minScale: 0.8 }), place(13, { margin: { top: 4 } }));
 
     if (f === "medium") return HStack({ ...root },
